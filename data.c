@@ -107,6 +107,20 @@ Register *create_reg_right_cdot(char *name, int bits, RegDesc *desc)
 
 void print_reg_bits_macro(char *Periph_name, Register *reg)
 {
+  char *buff = (char *)malloc(256);
+
+  snprintf(buff, 256, "  Bit definition for %s_%s register  ", Periph_name, reg->name);
+  int len_midstr = strnlen(buff, 256);
+  int len_left = (78-len_midstr)/2;
+  int len_right = 78-len_left-len_midstr;
+  putchar('/');
+  while(len_left-- > 0)
+    putchar('*');
+  printf("%s", buff);
+  while(len_right-- > 0)
+    putchar('*');
+  printf("/\n");
+
   RegItem *item = reg->desc->first;
   int pos = reg->bits;
   while(item != NULL){
