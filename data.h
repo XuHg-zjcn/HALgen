@@ -64,5 +64,6 @@ Periph *periph_addreg(Periph *periph, Register *reg);
 
 void print_reg_bits_macro(char *Periph_name, Register *reg);
 void print_periph_macro(Periph *periph);
+void print_periph_struct(Periph *periph);
 
 #endif

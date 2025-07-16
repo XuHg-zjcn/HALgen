@@ -177,6 +177,17 @@ void print_periph_macro(Periph *periph)
   puts("/******************************************************************************/");
   printf("\n");
   for(int i=0;i<periph->mapcount;i++){
-    print_reg_bits_macro(periph->name, periph->regmap[i]);
+    Register *reg = periph->regmap[i];
+    print_reg_bits_macro(periph->name, reg);
   }
+}
+
+void print_periph_struct(Periph *periph)
+{
+  printf("typedef struct\n{\n");
+  for(int i=0;i<periph->mapcount;i++){
+    Register *reg = periph->regmap[i];
+    printf("  __IO uint%d_t %s;\n", reg->bits, reg->name);
+  }
+  printf("} %s_TypeDef;\n", periph->name);
 }
