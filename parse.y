@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <stdlib.h>
+#include <string.h>
 #include "data.h"
 int yylex (void);
 void yyerror (char const *);
@@ -27,11 +28,15 @@ void yyerror (char const *);
 
 %define api.value.type union
 %token <int> NUM
+%token <int> HEXNUM
 %token <int> CDOT
+%token <void *> KW_PERIPH
+%token <void *> KW_BASE
 %token <char *> NAME
 %nterm <RegItem *> bfdesc
 %nterm <RegDesc *> regdesc
 %nterm <Register *> reg
+%nterm <Periph *>   periph
 
 %%
 
@@ -43,6 +48,7 @@ input:
 line:
     '\n'
     | reg '\n'       { print_reg_bits_macro("PERIPH", $1); }
+    | periph '\n'     { print_periph_macro($1); }
 
 reg:
 NAME ':' NUM '=' regdesc                { $$=create_reg($1, $3, $5);}
@@ -58,6 +64,11 @@ regdesc:
 '|' bfdesc '|'         { $$=create_regdesc($2); }
 | regdesc bfdesc '|'   { $$=regdesc_pushback($1, $2); }
 
+periph:
+KW_PERIPH NAME '(' KW_BASE '=' HEXNUM ')' '\n' { $$=create_periph($2, $6); }
+| periph reg '\n'                               { $$=periph_addreg($1, $2); }
+
+
 %%
 
 int yylex (void)
@@ -70,12 +81,23 @@ int yylex (void)
  /**/
   /* Process numbers. */
   if (isdigit (c))
-    {
+  {
+    if(c == '0'){
+      c = getchar();
+      if(c == 'x'){
+        if(scanf("%x", &yylval.HEXNUM) != 1)
+          abort();
+        return HEXNUM;
+      }else{
+        return YYerror;
+      }
+    }else{
       ungetc (c, stdin);
       if (scanf ("%d", &yylval.NUM) != 1)
         abort ();
       return NUM;
     }
+  }
   /* three continue dot */
   if ( c ==  '.' )
   {
@@ -96,8 +118,14 @@ int yylex (void)
     }while(isalnum(c) && i<NAME_MAXLEN);
     str[i] = '\0';
     ungetc(c, stdin);
-    yylval.NAME = str;
-    return NAME;
+    if(strcmp(str, "Periph") == 0){
+      return KW_PERIPH;
+    }else if(strcmp(str, "base") == 0){
+      return KW_BASE;
+    }else{
+      yylval.NAME = str;
+      return NAME;
+    }
   }
   /* Return end-of-input. */
   else if (c == EOF)

@@ -105,6 +105,29 @@ Register *create_reg_right_cdot(char *name, int bits, RegDesc *desc)
   return create_reg(name, bits, desc);
 }
 
+Periph *create_periph(char *name, addr_t baseaddr)
+{
+  Periph *p = (Periph *)malloc(sizeof(Periph));
+  p->name = name;
+  p->baseaddr = baseaddr;
+  p->mapcap = 64;
+  p->regmap = (Register **)malloc(sizeof(Register *)*(p->mapcap));
+  p->mapcount = 0;
+  return p;
+}
+
+Periph *periph_addreg(Periph *p, Register *reg)
+{
+  if(p->mapcount >= p->mapcap){
+    p->regmap = reallocarray(p->regmap, sizeof(Periph *), p->mapcap*2);
+    if(p->regmap == NULL)
+      abort();
+    p->mapcap = p->mapcap*2;
+  }
+  p->regmap[p->mapcount++] = reg;
+  return p;
+}
+
 void print_reg_bits_macro(char *Periph_name, Register *reg)
 {
   char *buff = (char *)malloc(256);
@@ -138,5 +161,22 @@ void print_reg_bits_macro(char *Periph_name, Register *reg)
       printf("\n");
     }
     item = item->next;
+  }
+  free(buff);
+}
+
+void print_periph_macro(Periph *periph)
+{
+  int len_mid = strlen(periph->name);
+  int len_left = (76 - len_mid)/2;
+  int len_right = 76 - len_left - len_mid;
+  puts("/******************************************************************************/");
+  puts("/*                                                                            */");
+  printf("%s%*s%*s\n", "/*", len_left+len_mid, periph->name, len_right+2, "*/");
+  puts("/*                                                                            */");
+  puts("/******************************************************************************/");
+  printf("\n");
+  for(int i=0;i<periph->mapcount;i++){
+    print_reg_bits_macro(periph->name, periph->regmap[i]);
   }
 }

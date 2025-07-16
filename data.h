@@ -18,7 +18,11 @@
 #ifndef DATA_H
 #define DATA_H
 
+#include <stdint.h>
+
 typedef struct s_RegItem RegItem;
+typedef uint32_t addr_t;
+typedef int32_t offset_t;
 
 struct s_RegItem{
   char *name;
@@ -37,6 +41,13 @@ typedef struct{
   RegDesc *desc;
 }Register;
 
+typedef struct{
+  char *name;
+  addr_t baseaddr;
+  Register **regmap;
+  int mapcount;
+  int mapcap;
+}Periph;
 
 RegItem *regitem(char *name, int bits);
 RegDesc *create_regdesc(RegItem *item);
@@ -47,6 +58,11 @@ Register *create_reg(char *name, int bits, RegDesc *desc);
 Register *create_reg_left_cdot(char *name, int bits, RegDesc *desc);
 Register *create_reg_mid_cdot(char *name, int bits, RegDesc *desc1, RegDesc *desc2);
 Register *create_reg_right_cdot(char *name, int bits, RegDesc *desc);
+
+Periph *create_periph(char *name, addr_t baseaddr);
+Periph *periph_addreg(Periph *periph, Register *reg);
+
 void print_reg_bits_macro(char *Periph_name, Register *reg);
+void print_periph_macro(Periph *periph);
 
 #endif
