@@ -109,13 +109,13 @@ int yylex (void)
     return CDOT;
   }
   /* Process name string */
-  if (isalpha(c)){
+  if (isalpha(c)||c=='_'){
     char *str = (char *)malloc(NAME_MAXLEN+1);
     int i=0;
     do{
       str[i++] = c;
       c = getchar();
-    }while(isalnum(c) && i<NAME_MAXLEN);
+    }while((isalnum(c)||c=='_') && i<NAME_MAXLEN);
     str[i] = '\0';
     ungetc(c, stdin);
     if(strcmp(str, "Periph") == 0){
